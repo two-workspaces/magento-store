@@ -1,6 +1,6 @@
 # Deploy and Host Magento on Railway
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/magento-store?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=magento-store)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/magento?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=magento)
 
 [Magento Open Source](https://github.com/magento/magento2) is the e-commerce platform for stores that have outgrown simpler carts: multiple storefronts, complex catalogs, and full control of the code. This template runs Magento 2.4.9 with the slow parts already done, so a deploy takes minutes rather than an afternoon.
 
