@@ -13,7 +13,11 @@ mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
 [ "$mem" = max ] && mem=$((8 << 30))
 workers=$(( (mem / 1048576 - 256) / 128 ))
 workers=$(( workers < 2 ? 2 : workers > 32 ? 32 : workers ))
-printf '<IfModule mpm_prefork_module>\n\tMaxRequestWorkers %s\n</IfModule>\n' "$workers" \
+# No keep-alive: Railway's edge opens a new connection per request instead of reusing an
+# idle one, so a kept-alive worker sat 5 s waiting for nothing. With 2 workers (0.5 GB), a
+# browser loading the admin's ~150 files filled the queue, Railway's health check waited
+# behind it for 20 s or more, and after a few missed checks Railway restarted the service.
+printf '<IfModule mpm_prefork_module>\n\tMaxRequestWorkers %s\n</IfModule>\nKeepAlive Off\n' "$workers" \
   > /etc/apache2/conf-enabled/zz-workers.conf
 
 cd /var/www/magento
