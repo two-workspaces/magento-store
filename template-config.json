@@ -13,7 +13,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/magento-store:9ef8128"
+        "image": "ghcr.io/two-workspaces/magento-store:a80e460"
       },
       "variables": {
         "PORT": {
