@@ -11,6 +11,8 @@ if ($argv[1] === 'add') {
     ];
     $config['themes'] = [
         'adminhtml/Magento/backend' => $theme('adminhtml', 'Magento/backend', 'Magento 2 backend', null),
+        // Mage-OS's default admin theme.
+        'adminhtml/MageOS/m137-admin-theme' => $theme('adminhtml', 'MageOS/m137-admin-theme', 'M137 Admin Theme', 'Magento/backend'),
         'frontend/Magento/blank' => $theme('frontend', 'Magento/blank', 'Magento Blank', null),
         'frontend/Magento/luma' => $theme('frontend', 'Magento/luma', 'Magento Luma', 'Magento/blank'),
     ];

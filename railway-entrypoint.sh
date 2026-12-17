@@ -60,8 +60,10 @@ if [ ! -e /data/.installed ]; then
   magento indexer:set-mode schedule
   touch /data/.installed
 elif ! magento setup:db:status >/dev/null; then
-  # A new image with a newer Magento version.
+  # A new image with a newer Magento version, or new modules (as from Magento 2.4.9 to Mage-OS).
   magento setup:upgrade --keep-generated
+  # Indexers the new version adds start on save; keep them all on cron like a fresh install.
+  magento indexer:set-mode schedule
 fi
 
 # So a custom domain only needs the variable changed.
@@ -69,14 +71,23 @@ db -e "update core_config_data set value='$base_url' where path in ('web/unsecur
 
 # Each cron group is normally its own process of about 180 MB, started together every
 # minute. Under 2 GB that gets them killed mid-job, leaving indexers stuck, so run them in
-# turn there. Stored on every boot so that moving to a bigger plan undoes it.
+# turn there. Stored on every boot so that moving to a bigger plan undoes it. Every group
+# any module declares: Mage-OS adds its own (shopping feeds, translation).
 sep=1; [ "$mem" -lt $((2 << 30)) ] && sep=0
-for g in default index consumers analytics; do
+groups=$(grep -ho '<group id="[^"]*"' vendor/*/*/etc/cron_groups.xml app/code/*/*/etc/cron_groups.xml 2>/dev/null \
+  | cut -d'"' -f2 | sort -u || true)
+for g in default index consumers $groups; do
   db -e "insert into core_config_data (scope,scope_id,path,value) values ('default',0,'system/cron/$g/use_separate_process','$sep') on duplicate key update value='$sep'"
 done
 magento cache:clean config >/dev/null
 
-# Indexers, email and scheduled tasks all run from Magento's cron.
-( while sleep 60; do magento cron:run >/dev/null 2>&1 || true; done ) &
+# Indexers, email and scheduled tasks all run from Magento's cron. Railway keeps a service
+# "running" when the kernel kills one of its processes for memory, so say so in the logs.
+oom() { awk '$1 == "oom_kill" {print $2}' /sys/fs/cgroup/memory.events 2>/dev/null || echo 0; }
+( kills=$(oom); while sleep 60; do
+    magento cron:run >/dev/null 2>&1 || true
+    now=$(oom); [ "${now:-0}" -gt "${kills:-0}" ] && echo "railway: out of memory, the kernel stopped $((now - kills)) process(es); see Memory in the README"
+    kills=$now
+  done ) &
 
 exec apache2-foreground
