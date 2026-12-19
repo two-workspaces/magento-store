@@ -1,6 +1,6 @@
 # Compiled here, not on Railway: DI compilation and static assets take many minutes and
 # gigabytes. A deploy pulls the finished image, and first boot only installs the database.
-FROM php:8.4.28-apache
+FROM php:8.4.29-apache
 
 # The Mage-OS distribution of Magento Open Source, from its own Composer repository: the
 # same 2.4.9 base with Adobe's security patches ported, and no Adobe access keys needed.
